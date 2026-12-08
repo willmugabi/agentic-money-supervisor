@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "money_supervisor",
+      "front_man": "money_supervisor",
+      "aliases": [
+        "money_supervisor"
+      ],
+      "url": "money_supervisor"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

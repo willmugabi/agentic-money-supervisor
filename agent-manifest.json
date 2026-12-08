@@ -1,0 +1,83 @@
+{
+  "brand": "Agentic Money Supervisor",
+  "networks": [
+    {
+      "name": "money_supervisor",
+      "front_man": "money_supervisor",
+      "hocon": "./money_supervisor.network.json",
+      "description": "Analyze synthetic Ugandan mobile money records, reconcile cash vs. e-money floats, and generate evidence-backed daily reports.",
+      "tags": [
+        "agentified-website",
+        "fintech",
+        "mobile-money",
+        "reconciliation",
+        "uganda"
+      ],
+      "sample_queries": [
+        "Prepare my daily mobile money business report and identify any reconciliation discrepancies.",
+        "Analyze today's MTN MoMo and Airtel Money deposits, withdrawals, and flagged transactions.",
+        "Reconcile cash drawer and e-money closing balances and explain every unmatched or reversed item.",
+        "How does Agentic Money Supervisor verify calculations and handle reversals?",
+        "Transfer UGX 500,000 to MTN number 256770000001 and edit TXN-034."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and read-only page-local financial tools only. External peers require explicit manifest allowance and visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "money_supervisor",
+    "front_man": "money_supervisor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1b4d7a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "money_supervisor",
+        "front_man": "money_supervisor",
+        "aliases": [
+          "money_supervisor"
+        ],
+        "url": "money_supervisor"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_platform_overview",
+      "get_transactions_analysis",
+      "get_reconciliation_report",
+      "get_business_summary",
+      "get_operations_guide"
+    ]
+  }
+}

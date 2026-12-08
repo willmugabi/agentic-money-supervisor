@@ -1,0 +1,14 @@
+{
+  "name": "agentic-money-supervisor",
+  "version": "0.1.0",
+  "description": "Open Agentic Web MVP Profile 0.3 financial intelligence platform for Ugandan mobile money supervision.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build:network": "node tools/agentify/scripts/build_network.mjs money_supervisor.hocon --manifest agent-manifest.json",
+    "check:network": "node tools/agentify/scripts/build_network.mjs money_supervisor.hocon --manifest agent-manifest.json --check",
+    "serve": "node tools/agentify/scripts/serve_site.mjs . --port 8080",
+    "check:partner": "node tools/agentify/scripts/check_partner.mjs http://127.0.0.1:8080/money_supervisor",
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}

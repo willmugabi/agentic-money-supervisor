@@ -1,0 +1,10 @@
+Agentic Money Supervisor
+Copyright 2026 Agentic Money Supervisor Contributors
+
+This project includes unmodified components from Cognizant AI Lab's
+agentic-web / nsDeploy reference implementation (licensed under Apache-2.0):
+- runtime/ (from https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website/runtime)
+- tools/agentify/ (from https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website)
+- tests/helpers/ (from https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website/templates/tests)
+
+See runtime/LICENSE.txt and LICENSE for full Apache License, Version 2.0 terms.
