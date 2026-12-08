@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { ActionRegistry } from "../runtime/actions.js";
 import { AgentNetwork } from "../runtime/kernel.js";
@@ -11,51 +11,67 @@ import { StubOption } from "./helpers/stub_option.mjs";
 const NETWORK_NAME = "money_supervisor";
 const BASE = "http://localhost:8080";
 
-globalThis.document = StubDocument.fromHtml(await readFile(new URL("../index.html", import.meta.url), "utf8"), `${BASE}/`);
+const WORKSPACE_IDS = [
+  "root",
+  "assistant-status",
+  "agent-app",
+  "demo-prompt-input",
+  "run-demo-report-btn",
+  "run-demo-custom-btn",
+  "demo-preset-txn-btn",
+  "demo-preset-recon-btn",
+  "demo-preset-ops-btn",
+  "demo-preset-refusal-btn",
+  "demo-report-meta",
+  "demo-report-output",
+  "trace-timeline",
+  "trace-summary",
+  "trace-clear-btn",
+  "trace-export-btn",
+  "trace-export-status",
+];
+
+globalThis.document = new StubDocument(new Set(WORKSPACE_IDS), new Set(), `${BASE}/`);
 globalThis.Option = StubOption;
 
 const { App } = await import("../js/app.js");
 const { registerActions } = await import("../site-actions.js");
 const { AssistantMount } = await import("../site.js");
 
-test("navigation switches cleanly between all 6 application views", () => {
-  const views = ["overview", "workspace", "dashboard", "transactions", "reconciliation", "network"];
+test("React production bundle assets exist and index.html mounts #root", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /id="root"/);
+  assert.match(html, /\.\/dist\/app\.bundle\.js/);
+  assert.match(html, /\.\/dist\/app\.bundle\.css/);
+  await access(new URL("../dist/app.bundle.js", import.meta.url));
+  await access(new URL("../dist/app.bundle.css", import.meta.url));
+});
+
+test("App store switches views, updates filters, and routes inspectRecordById cleanly", () => {
+  const events = [];
+  const unsub = App.page.subscribe((snapshot) => events.push(snapshot.activeView));
+  const views = ["overview", "dashboard", "workspace", "transactions", "reconciliation", "network"];
   for (const view of views) {
     App.page.switchView(view, false);
-    for (const other of views) {
-      const panel = document.getElementById(`panel-${other}`);
-      assert.equal(panel.hidden, other !== view, `Panel ${other} hidden state mismatch on view ${view}`);
-    }
+    assert.equal(App.page.getUiSnapshot().activeView, view);
   }
-});
+  assert.equal(events.length, views.length);
 
-test("dashboard, transactions, reconciliation, and network panels populate real DOM content", () => {
-  const kpis = document.getElementById("dashboard-kpis");
-  assert.equal(kpis.children.length, 4);
+  App.page.setDashboardProvider("MTN_MOMO");
+  assert.equal(App.page.getUiSnapshot().dashboardProvider, "MTN_MOMO");
 
-  const txnBody = document.getElementById("txn-table-body");
-  assert.equal(txnBody.children.length, 40);
-
-  const reconBadge = document.getElementById("recon-status-badge");
-  assert.equal(reconBadge.textContent, "DISCREPANCY_DETECTED");
-
-  const networkGrid = document.getElementById("network-agents-grid");
-  assert.equal(networkGrid.children.length, 5);
-});
-
-test("transaction filtering and inspectRecordById update ledger and evidence inspector", () => {
-  const flaggedCheckbox = document.getElementById("txn-filter-flagged");
-  flaggedCheckbox.checked = true;
-  flaggedCheckbox.dispatch("change");
-  const txnBody = document.getElementById("txn-table-body");
-  assert.ok(txnBody.children.length < 40 && txnBody.children.length >= 5);
+  App.page.setTransactionFilters({ flaggedOnly: true });
+  assert.equal(App.page.getUiSnapshot().txnFilters.flaggedOnly, true);
 
   App.page.inspectRecordById("TXN-034");
-  assert.equal(document.getElementById("panel-transactions").hidden, false);
-  assert.equal(txnBody.children.length, 40);
-  const evidenceText = JSON.stringify(document.getElementById("txn-evidence-detail").children);
-  assert.match(evidenceText, /TXN-034/);
-  assert.match(evidenceText, /450,000/);
+  const snap = App.page.getUiSnapshot();
+  assert.equal(snap.activeView, "transactions");
+  assert.equal(snap.selectedRecordId, "TXN-034");
+  assert.equal(snap.txnFilters.flaggedOnly, false);
+
+  App.page.inspectRecordById("CASH-ONLY-01");
+  assert.equal(App.page.getUiSnapshot().activeView, "reconciliation");
+  unsub();
 });
 
 test("demo runner and trace panel execute real runtime delegation and render clickable report evidence", async () => {
@@ -89,13 +105,15 @@ test("demo runner and trace panel execute real runtime delegation and render cli
     }),
   };
 
+  // Ensure stub input has default text and wire demo runner
+  document.getElementById("demo-prompt-input").value =
+    "Prepare my daily mobile money business report and identify any reconciliation discrepancies.";
   AssistantMount.wireTracePanel(trace);
   AssistantMount.wireDemoRunner(fakeEngine, trace);
 
   const runBtn = document.getElementById("run-demo-report-btn");
   runBtn.dispatch("click");
 
-  // Wait for async demo execution microtasks to settle
   await new Promise((r) => setTimeout(r, 80));
 
   const meta = document.getElementById("demo-report-meta").textContent;
@@ -115,7 +133,6 @@ test("demo runner and trace panel execute real runtime delegation and render cli
   assert.match(serialized, /UGX 3,850,000/);
   assert.match(serialized, /TXN-034/);
 
-  // Test error/clear state on trace panel
   const clearBtn = document.getElementById("trace-clear-btn");
   clearBtn.dispatch("click");
   assert.equal(document.getElementById("trace-summary").textContent, "Trace cleared.");

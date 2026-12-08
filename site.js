@@ -349,6 +349,14 @@ export class AssistantMount {
     runReportBtn?.addEventListener("click", () => {
       runDemoQuery("Prepare my daily mobile money business report and identify any reconciliation discrepancies.");
     });
+    if (typeof window !== "undefined") {
+      window.__amsRunDemoPrompt = runDemoQuery;
+      if (App.page.pendingDemoPrompt) {
+        const queued = App.page.pendingDemoPrompt;
+        App.page.pendingDemoPrompt = null;
+        void runDemoQuery(queued);
+      }
+    }
     runCustomBtn?.addEventListener("click", () => {
       runDemoQuery(input?.value || "");
     });
@@ -482,5 +490,11 @@ export class AssistantMount {
 }
 
 if (typeof window !== "undefined") {
-  await AssistantMount.start();
+  if (document.querySelector("#agent-app")) {
+    await AssistantMount.start();
+  } else {
+    window.addEventListener("ams:mounted", () => {
+      void AssistantMount.start();
+    }, { once: true });
+  }
 }
