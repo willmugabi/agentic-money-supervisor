@@ -24,6 +24,10 @@ export function AppRoot() {
     const unsub = DomainApp.page.subscribe((next) => setUi(next));
     // Signal site.js that React has mounted #agent-app, #trace-timeline, etc.
     if (typeof window !== "undefined") {
+      window.__amsDomReady = true;
+      if (typeof window.__amsBootAssistant === "function") {
+        void window.__amsBootAssistant();
+      }
       window.dispatchEvent(new CustomEvent("ams:mounted"));
     }
     return unsub;

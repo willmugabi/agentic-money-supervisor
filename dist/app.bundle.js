@@ -10948,7 +10948,7 @@ var k = {
 		return lt.getGuide(e.topic || "all");
 	}
 }, ft = class {
-	static page = new dt();
+	static page = (globalThis.__amsAppPage || (globalThis.__amsAppPage = new dt()), globalThis.__amsAppPage);
 }, pt = /* @__PURE__ */ o(((e) => {
 	var t = Symbol.for("react.transitional.element"), n = Symbol.for("react.fragment");
 	function r(e, n, r) {
@@ -13091,7 +13091,7 @@ function wt() {
 	let [e, t] = (0, _.useState)(() => ft.page.getUiSnapshot());
 	(0, _.useEffect)(() => {
 		let e = ft.page.subscribe((e) => t(e));
-		return typeof window < "u" && window.dispatchEvent(new CustomEvent("ams:mounted")), e;
+		return typeof window < "u" && (window.__amsDomReady = !0, typeof window.__amsBootAssistant == "function" && window.__amsBootAssistant(), window.dispatchEvent(new CustomEvent("ams:mounted"))), e;
 	}, []);
 	let n = ft.page.getBusinessSummary({ provider: e.dashboardProvider }), r = ft.page.getReconciliationReport({ provider: "ALL" }), i = (e) => ft.page.switchView(e), a = (e) => {
 		ft.page.launchDemoQuery(e || "Prepare my daily mobile money business report and identify any reconciliation discrepancies.");

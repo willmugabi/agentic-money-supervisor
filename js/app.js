@@ -159,5 +159,10 @@ export class MoneySupervisorPage {
 }
 
 export class App {
-  static page = new MoneySupervisorPage();
+  static page = (() => {
+    if (!globalThis.__amsAppPage) {
+      globalThis.__amsAppPage = new MoneySupervisorPage();
+    }
+    return globalThis.__amsAppPage;
+  })();
 }

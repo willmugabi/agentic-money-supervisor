@@ -25,6 +25,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -1360,8 +1364,17 @@ body > dialog button {
 }
 
 @media (max-width: 720px) {
+  .landing-nav {
+    flex-wrap: wrap;
+  }
+
   .landing-links {
-    display: none;
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .kpi-2x2,

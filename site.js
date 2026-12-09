@@ -12,7 +12,17 @@ export class AssistantMount {
   // are exposed. DIALOGS remains available for runtime review compliance.
   static DIALOGS = {};
 
+  static _bootPromise = null;
+
   static async start() {
+    if (AssistantMount._bootPromise) {
+      return AssistantMount._bootPromise;
+    }
+    AssistantMount._bootPromise = AssistantMount._doStart();
+    return AssistantMount._bootPromise;
+  }
+
+  static async _doStart() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
@@ -286,6 +296,10 @@ export class AssistantMount {
         if (meta) meta.textContent = "Enter a prompt before running.";
         return;
       }
+      if (!engine?.top?.network) {
+        if (meta) meta.textContent = "Runtime network is still loading; please try again in a moment.";
+        return;
+      }
       if (input) input.value = query;
       if (meta) meta.textContent = "Executing multi-agent delegation through official Open Agentic Web runtime...";
       if (output) output.textContent = "Running money_supervisor and specialist agents...";
@@ -320,8 +334,11 @@ export class AssistantMount {
             deadline: Date.now() + 90_000,
           },
         });
-        // Execute via the dependency-free runtime runner loop using DeterministicDemoModel.
+        // Isolate deterministic demo execution from any saved BYOK key/model settings.
         ctx.externalRunner = null;
+        ctx.apiKey = "";
+        ctx.mock = true;
+        ctx.modelOverride = "";
         const result = await runAgent(ctx, engine.top.network.findFrontMan(), query, runSpan, chain);
         trace.end(runSpan, { answerPreview: result.text.slice(0, 300) });
 
@@ -490,11 +507,11 @@ export class AssistantMount {
 }
 
 if (typeof window !== "undefined") {
-  if (document.querySelector("#agent-app")) {
+  window.__amsBootAssistant = () => AssistantMount.start();
+  window.addEventListener("ams:mounted", () => {
+    void AssistantMount.start();
+  });
+  if (document.querySelector("#agent-app") || window.__amsDomReady) {
     await AssistantMount.start();
-  } else {
-    window.addEventListener("ams:mounted", () => {
-      void AssistantMount.start();
-    }, { once: true });
   }
 }
