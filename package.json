@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:pages": "npm run build && npm run build:network && node scripts/build_pages.mjs",
     "build:network": "node tools/agentify/scripts/build_network.mjs money_supervisor.hocon --manifest agent-manifest.json",
     "check:network": "node tools/agentify/scripts/build_network.mjs money_supervisor.hocon --manifest agent-manifest.json --check",
     "serve": "node tools/agentify/scripts/serve_site.mjs . --port 8080",
